@@ -4,7 +4,7 @@
 
 Use the [pinned toolchain](../README.md#build-the-game). Run `npm run check` and `npm test`. For a cold build, point `DAWN_BLOOD_CACHE` to an empty directory outside the checkout. Blood refuses cache directories inside a working tree. The 25,820-byte v1.0 module built with Blood v0.0.24 and LLD 22.1.8 has SHA-256 `91569eac223502202023dbdba1c26ef78fc47338a8d704264ab2d6fdcdaef3f0`.
 
-[Blood tests](../simulation/game_tests.blood) cover directed kicks, torque in open air, a bridge jam, full-speed cable catches, hanging, release and the socket. The JavaScript tests load the compiled module with an empty import table. [Simulation tests](../tests/simulation.test.mjs) exercise the shipped map and include 2,560,000 seeded stress ticks. [Story tests](../tests/story.test.mjs) check subtitle timing, context, cue separation and the extra breakfast ending.
+[Blood tests](../simulation/game_tests.blood) cover directed kicks, torque in open air, a bridge jam, full-speed cable catches, hanging, release and the socket. The JavaScript tests load the compiled module with an empty import table. [Simulation tests](../tests/simulation.test.mjs) exercise the shipped map and include 2,560,000 seeded stress ticks. [Story tests](../tests/story.test.mjs) check subtitle timing, context, cue separation and the extra breakfast ending. [Caption tests](../tests/trailer.test.mjs) compare every spoken word with the descriptive transcript. All 19 cues stay under 20 characters per second, including spaces and speaker labels.
 
 A [replay](../tests/replays/) is a JSON array of triples. Each triple gives a duration in 120 Hz ticks, a turn of −1, 0 or +1 and a ray button state of 0 or 1. Replays begin at the pier and contain no positions, teleports or checkpoint loads.
 

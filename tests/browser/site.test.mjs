@@ -32,6 +32,7 @@ async function playing(page,width){
   const info=await page.locator('video').evaluate(v=>({
     sound:v.webkitAudioDecodedByteCount>0&&!v.muted,duration:v.duration,
     width:v.videoWidth,track:v.textTracks[0].language,count:v.textTracks[0].cues.length,
+    fastestCue:Math.max(...[...v.textTracks[0].cues].map(c=>[...c.text].length/(c.endTime-c.startTime))),
     line:[...v.textTracks[0].cues].find(c=>c.startTime<=27.5&&c.endTime>27.5)?.text,
     bounds:v.getBoundingClientRect().bottom<=innerHeight
   }))
@@ -41,6 +42,7 @@ async function playing(page,width){
   assert.equal(info.track,'en')
   assert.equal(await page.locator('video').evaluate(v=>v.textTracks[0].mode),'showing')
   assert.equal(info.count,19)
+  assert.ok(info.fastestCue<20)
   assert.match(info.line,/undid breakfast/)
   return info
 }
