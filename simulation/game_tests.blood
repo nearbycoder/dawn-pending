@@ -1,0 +1,89 @@
+namespace dawn
+
+test "dock stroke" {
+    let w = Wheel {}
+    for _i in 0..100 { tick(mut w, 0, false) }
+    assert w.y == RIM
+    tick(mut w, 0, true)
+    assert w.launches == 1.0
+    assert w.vy > 600.0
+    assert w.ground < 0.0
+}
+
+test "no propulsion from torque in open sky" {
+    let w = Wheel { x: 480.0, y: 2850.0, vx: 23.0, ground: -1.0, spin: 0.0 }
+    for _i in 0..18 { tick(mut w, 1, false) }
+    assert w.vx == 23.0 && w.spin > 0.0
+    let v = w.vy
+    tick(mut w, -1, true)
+    assert w.vy < v && w.vx == 23.0 && w.launches == 0.0
+}
+
+test "opposite rivets predict mirrored impulses" {
+    let l = Wheel { vx: 0.0, angle: -0.27 }
+    let r = Wheel { vx: 0.0, angle: 0.27 }
+    tick(mut l, 0, true)
+    tick(mut r, 0, true)
+    assert l.vx < -88.0 && r.vx > 88.0
+    assert (l.vx + r.vx).abs() < 0.00001
+    assert (l.vy - r.vy).abs() < 0.00001
+}
+
+test "held spring never fires a second jump" {
+    let w = Wheel {}
+    for _i in 0..100 { tick(mut w, 0, false) }
+    for _i in 0..260 { tick(mut w, 0, true) }
+    assert w.launches == 1.0 && w.ground == 2.0
+    assert w.y > 168.0 && w.breakfast == 1.0
+}
+
+test "a burst beneath the bridge punches down through the cable" {
+    let w = Wheel { x: 333.0, y: 1342.0, vx: 0.0, ground: 11.0 }
+    tick(mut w, 0, true)
+    assert w.jams == 1.0 && w.vy < -600.0 && w.event == 10.0
+    for _i in 0..5 { tick(mut w, 0, false) }
+    assert w.y < 1324.0
+}
+
+test "open gap takes the cable at full fall speed" {
+    let r = Wheel { x: 470.0, y: 2312.0, ground: -1.0, vx: 0.0, vy: -TERMINAL,
+                    angle: 0.38, spin: 0.0, extension: 1.0, held: 1.0 }
+    let bare = Wheel { x: 470.0, y: 2312.0, ground: -1.0, vx: 0.0, vy: -TERMINAL }
+    let miss = Wheel { x: 470.0, y: 2312.0, ground: -1.0, vx: 0.0, vy: -TERMINAL,
+                       angle: 0.0, spin: 0.0, extension: 1.0, held: 1.0 }
+    for _i in 0..10 {
+        tick(mut r, 0, true)
+        tick(mut bare, 0, false)
+        tick(mut miss, 0, true)
+    }
+    assert r.ground == 19.0 && r.catches == 1.0
+    assert bare.y < 2253.0 && miss.y < 2253.0
+}
+
+test "hook below a balcony and roll around a fixed pivot" {
+    let w = Wheel { x: 493.0, y: 3392.0, ground: -1.0, vx: 0.0, vy: -450.0, angle: -0.33 }
+    tick(mut w, 0, true)
+    assert w.hook == 26.0
+    for _i in 0..75 { tick(mut w, 1, true) }
+    assert w.hook < 0.0 && w.ground == 26.0 && w.catches == 1.0
+}
+
+test "a release abandons the rescue" {
+    let w = Wheel { x: 493.0, y: 3392.0, ground: -1.0, vx: 0.0, vy: -450.0, angle: -0.33 }
+    tick(mut w, 0, true)
+    assert w.hook == 26.0
+    tick(mut w, 0, false)
+    assert w.hook < 0.0 && w.vy < 0.0
+}
+
+test "truth of the socket is periodic, within six degrees" {
+    for i in 0..8 {
+        let a = i.to_f64() * TOOTH
+        let w = Wheel { socket: 1.0, angle: a + 0.1 }
+        let m = Wheel { socket: 1.0, angle: a + 0.11 }
+        tick(mut w, 0, true)
+        tick(mut m, 0, true)
+        assert w.won == 1.0 && m.won == 0.0
+        assert m.misses == 1.0 && m.vy < -700.0
+    }
+}

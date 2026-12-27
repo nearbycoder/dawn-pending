@@ -1,0 +1,162 @@
+namespace dawn
+
+@derive(Copy)
+pub struct Contact {
+    nx: f64
+    ny: f64
+    gap: f64
+    error: f64
+}
+
+// Capsule distance handles corners continuously, including the lower half of
+// a balcony. The outward normal determines which way a firing ray can kick.
+pub fn contact(w: Wheel, b: Beam) -> Contact {
+    let dx = b.right - b.left
+    let dy = b.high - b.low
+    let t = clamp(((w.x - b.left) * dx + (w.y - b.low + b.depth) * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+    let sx = w.x - b.left - t * dx
+    let sy = w.y - b.low + b.depth - t * dy
+    let d = std.f64.max(0.000001, (sx * sx + sy * sy).sqrt())
+    let nx = sx / d
+    let ny = sy / d
+    let a = if nx.abs() < 0.00001 { 0.0 } else { std.f64.atan2(nx, ny) }
+    Contact { nx, ny, gap: d - b.depth, error: phase(w.angle - a) }
+}
+
+pub fn near(w: Wheel, b: Beam) -> bool {
+    w.x > b.left - 62.0 && w.x < b.right + 62.0 &&
+    w.y > std.f64.min(b.low, b.high) - 78.0 && w.y < std.f64.max(b.low, b.high) + 62.0
+}
+
+priv fn teeth(w: Wheel) -> bool {
+    // At speed the cable slips through a bare rim. Two teeth must flank it.
+    w.held > 0.0 && w.extension >= 0.75 && phase(w.angle).abs() > 0.24
+}
+
+priv fn slips(w: Wheel, b: Beam) -> bool {
+    b.kind == WIRE && (w.bypass > 0.0 || w.vy > 0.0 || w.y < b.low + 6.0 ||
+        w.x < b.left || w.x > b.right || (w.vy < -805.0 && !teeth(w)))
+}
+
+priv fn impulse(mut w: Wheel, c: Contact, id: f64) {
+    let along = w.vx * c.ny - w.vy * c.nx
+    // Fast rolling favours momentum. From rest, a single tilted rivet
+    // can cross a short alley. At speed its bias is still readable.
+    let bite = 366.0 / (1.0 + along.abs() / 136.0)
+    let tangent = clamp(along * 0.88 + c.error.sin() * bite, -412.0, 412.0)
+    let power = 712.0 - 525.0 * c.error * c.error
+    w.vx = clamp(power * c.nx + tangent * c.ny, -590.0, 590.0)
+    w.vy = power * c.ny - tangent * c.nx
+    w.nx = c.nx
+    w.ny = c.ny
+    w.contact = id
+    w.ground = -1.0
+    w.launches += 1.0
+    w.cooldown = 17.0
+    w.shot = 6.0
+    signal(mut w, 2.0, power)
+    if c.ny < -0.48 {
+        w.jams += 1.0
+        w.bypass = 22.0
+        signal(mut w, 10.0, power)
+    }
+}
+
+// In a tunnel a ceiling strike has priority over the floor. Otherwise choose
+// the first ray that reaches a surface, based on travel along its own axis.
+pub fn kick(mut w: Wheel) -> bool {
+    let score = REACH + 0.001
+    let chosen: f64 = -1.0
+    let best = Contact { nx: 0.0, ny: 1.0, gap: 0.0, error: 0.0 }
+    for i in 0..CITY.len() {
+        let b = CITY[i]
+        if near(w, b) && !slips(w, b) {
+            let c = contact(w, b)
+            let dist = c.gap / c.error.cos()
+            if dist <= REACH {
+                let rank = if c.ny < -0.55 { dist - REACH } else { dist }
+                if rank < score {
+                    chosen = i.to_f64()
+                    score = rank
+                    best = c
+                }
+            }
+        }
+    }
+    if chosen < 0.0 { return false }
+    if w.vy < -130.0 { landed(mut w) }
+    impulse(mut w, best, chosen)
+    true
+}
+
+priv fn deflect(mut w: Wheel, b: Beam, c: Contact, i: u64, old: f64, speed: f64) {
+    let floor = c.ny > 0.55
+    let hard = speed < -320.0
+    let catch_wire = b.kind == WIRE && hard && teeth(w)
+    let bounce = if floor { 0.0 } else if hard { 0.38 } else { 0.05 }
+    w.vx -= speed * (1.0 + bounce) * c.nx
+    w.vy -= speed * (1.0 + bounce) * c.ny
+    if floor {
+        w.ground = i.to_f64()
+        w.contact = w.ground
+        w.nx = c.nx
+        w.ny = c.ny
+        if old != w.ground {
+            // The first bite on a landing dissipates energy. Angular momentum
+            // transfers to the rim at contact, never as mid-air translation.
+            w.vx = w.vx * 0.71 + w.spin * 2.25
+            landed(mut w)
+            if speed < -75.0 {
+                let code = if b.kind == SEA { 14.0 } else if catch_wire { 9.0 } else if hard { 5.0 } else { 4.0 }
+                signal(mut w, code, -speed)
+            }
+            if catch_wire {
+                w.catches += 1.0
+                w.vx *= 0.45
+            }
+        }
+        w.wet = if b.kind == SEA { 1.0 } else { 0.0 }
+    } else if hard {
+        signal(mut w, 5.0, -speed)
+    }
+}
+
+pub fn resolve(mut w: Wheel) {
+    let old = w.ground
+    w.ground = -1.0
+    for i in 0..CITY.len() {
+        let b = CITY[i]
+        // Sample the straddling gap once at the wire. Continuing to turn
+        // beneath a missed catch never vacuums the hub back up.
+        if b.kind == WIRE && w.vy < -805.0 && w.y <= b.low + 45.0 && w.y > b.low + 36.0 &&
+            w.x >= b.left && w.x <= b.right && !teeth(w) {
+            w.bypass = 10.0
+        }
+        if near(w, b) && !slips(w, b) {
+            let c = contact(w, b)
+            let d = std.f64.max(RIM, reach(w) * c.error.cos())
+            let speed = w.vx * c.nx + w.vy * c.ny
+            let tolerance = if old == i.to_f64() && w.extension >= 1.0 && c.ny > 0.7 { 1.35 } else { 0.08 }
+            if c.gap <= d + tolerance && speed <= 0.0001 {
+                if (b.kind == BRIDGE || b.kind == DOME) && c.ny < -0.5 && w.held > 0.0 && w.bypass <= 0.0 {
+                    impulse(mut w, c, i.to_f64())
+                    return
+                }
+                w.x += c.nx * (d - c.gap)
+                w.y += c.ny * (d - c.gap)
+                deflect(mut w, b, c, i, old, speed)
+            }
+        }
+    }
+    // The stone sea walls return the wheel into play. At height they are
+    // the outer ribs of the winding tower.
+    let wall = std.f64.max(RIM, reach(w) * phase(w.angle).cos())
+    if w.x < wall || w.x > WIDTH - wall {
+        let dir = if w.x < wall { 1.0 } else { -1.0 }
+        w.x = clamp(w.x, wall, WIDTH - wall)
+        if w.vx * dir < 0.0 {
+            if w.vx.abs() > 165.0 { signal(mut w, 5.0, w.vx.abs()) }
+            w.vx *= -0.41
+        }
+    }
+}

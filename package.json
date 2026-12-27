@@ -1,0 +1,17 @@
+{
+  "name": "dawn-pending",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "description": "Roll a clockwork sun up a sleeping city. Three keys. One long fall.",
+  "scripts": {
+    "build": "./scripts/blood.sh",
+    "test": "./scripts/blood.sh test && npm run build && node --test tests/*.test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "check": "./scripts/blood.sh check && ./scripts/blood.sh lint"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

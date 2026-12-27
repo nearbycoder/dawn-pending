@@ -1,0 +1,5 @@
+Package {
+    name: "dawn"
+    version: "1.0.0"
+    ffi: Ffi { symbols: ["dawn_*"] }
+}

@@ -1,0 +1,156 @@
+// The whole game state is a plain C layout held in Wasm memory. The browser
+// copies it to preserve a run. Time, physics and scoring all advance here.
+namespace dawn
+
+pub const DT: f64 = 0.008333333333333333
+pub const RIM: f64 = 18.0
+pub const REACH: f64 = 48.0
+pub const GRAVITY: f64 = 1120.0
+pub const TERMINAL: f64 = 1010.0
+pub const TOOTH: f64 = 0.7853981633974483
+pub const FIT: f64 = 0.105
+
+@repr(C)
+pub struct Wheel {
+    x: f64 = 200.0
+    y: f64 = 18.0
+    angle: f64 = -1.415
+    vx: f64 = 128.0
+    vy: f64 = 0.0
+    spin: f64 = 7.111111111
+    extension: f64 = 0.0
+    held: f64 = 0.0
+    ground: f64 = 1.0
+    event: f64 = 0.0
+    force: f64 = 0.0
+    nx: f64 = 0.0
+    ny: f64 = 1.0
+    contact: f64 = 1.0
+    hook: f64 = -1.0
+    side: f64 = 0.0
+    arc: f64 = 0.0
+    rack: f64 = 0.0
+    socket: f64 = 0.0
+    aligned: f64 = 0.0
+    won: f64 = 0.0
+    ticks: f64 = 0.0
+    launches: f64 = 0.0
+    catches: f64 = 0.0
+    high: f64 = 18.0
+    apex: f64 = 18.0
+    deepest: f64 = 0.0
+    falls: f64 = 0.0
+    last_drop: f64 = 0.0
+    bakery: f64 = 0.0
+    breakfast: f64 = 0.0
+    ward: f64 = 0.0
+    peak_ward: f64 = 0.0
+    jams: f64 = 0.0
+    misses: f64 = 0.0
+    cooldown: f64 = 0.0
+    bypass: f64 = 0.0
+    steps: f64 = 0.0
+    wet: f64 = 0.0
+    release: f64 = 0.0
+    shot: f64 = 0.0
+    held_ticks: f64 = 0.0
+}
+
+@export("dawn_reset")
+pub fn reset(mut w: Wheel) { w = Wheel {} }
+
+// Public constants keep the renderer and the replay runner on the same map.
+@export("dawn_rule")
+pub fn rule(id: u32) -> f64 {
+    match id {
+        0 => SKY, 1 => WIDTH, 2 => BAKER, 3 => RIM, 4 => REACH,
+        5 => RACK_X, 6 => RACK_BOTTOM, 7 => RACK_TOP, 8 => TOOTH,
+        9 => FIT, 10 => TERMINAL, 11 => DT, _ => 0.0
+    }
+}
+
+pub fn clamp(x: f64, a: f64, b: f64) -> f64 { std.f64.clamp(x, a, b) }
+
+pub fn ease(x: f64, goal: f64, amount: f64) -> f64 {
+    x + clamp(goal - x, -amount, amount)
+}
+
+// The contact frame is measured clockwise from vertical. Fold it into
+// one eighth-turn to select the actual closest ray instead of snapping the hub.
+pub fn phase(a: f64) -> f64 { a - (a / TOOTH).round() * TOOTH }
+
+pub fn reach(w: Wheel) -> f64 { RIM + w.extension * (REACH - RIM) }
+
+pub fn signal(mut w: Wheel, code: f64, strength: f64) {
+    w.event = code
+    w.force = strength
+}
+
+pub fn landed(mut w: Wheel) {
+    let drop = w.apex - w.y
+    if drop > 237.0 {
+        w.falls += 1.0
+        w.last_drop = drop
+        w.deepest = std.f64.max(w.deepest, drop)
+    }
+    w.apex = w.y
+}
+
+priv fn record(mut w: Wheel) {
+    w.high = std.f64.max(w.high, w.y)
+    w.apex = std.f64.max(w.apex, w.y)
+    if w.y >= BAKER && w.bakery == 0.0 {
+        w.bakery = 1.0
+        if w.breakfast == 0.0 { w.breakfast = 1.0 }
+    }
+    if w.y < BAKER - 28.0 && w.bakery == 1.0 {
+        w.bakery = 0.0
+        w.breakfast = -1.0
+    }
+    w.ward = if w.y < 410.0 { 0.0 }
+        else if w.y < 1110.0 { 1.0 }
+        else if w.y < 1750.0 { 2.0 }
+        else if w.y < 2480.0 { 3.0 }
+        else if w.y < 3260.0 { 4.0 }
+        else { 5.0 }
+    w.peak_ward = std.f64.max(w.peak_ward, w.ward)
+    w.angle -= (w.angle / std.f64.TAU).round() * std.f64.TAU
+    w.aligned = if phase(w.angle).abs() <= FIT { 1.0 } else { 0.0 }
+}
+
+// One held control, one physical stroke. Pressing again in empty air only
+// opens the rays. Retraction is fast, but a spring needs time to re-arm.
+@export("dawn_step")
+pub fn tick(mut w: Wheel, torque: i32, rays: bool) {
+    if w.won > 0.0 { return }
+    w.event = 0.0
+    w.force = 0.0
+    w.ticks += 1.0
+    w.cooldown = std.f64.max(0.0, w.cooldown - 1.0)
+    w.bypass = std.f64.max(0.0, w.bypass - 1.0)
+    w.release = std.f64.max(0.0, w.release - 1.0)
+    w.shot = std.f64.max(0.0, w.shot - 1.0)
+    let drive = clamp(torque.to_f64(), -1.0, 1.0)
+    let fire = rays && w.held < 0.5 && w.cooldown <= 0.0 && w.extension < 0.24
+    if fire { signal(mut w, 1.0, 0.5) }
+    if !rays && w.held > 0.5 { signal(mut w, 3.0, 0.4) }
+    w.held = if rays { 1.0 } else { 0.0 }
+    w.held_ticks = if rays { w.held_ticks + 1.0 } else { 0.0 }
+    w.extension = if rays { std.f64.min(1.0, w.extension + 0.25) } else { std.f64.max(0.0, w.extension - 0.2) }
+
+    if w.socket > 0.0 {
+        turn_key(mut w, drive, fire)
+    } else if w.hook >= 0.0 && rays {
+        swing(mut w, drive)
+    } else if w.rack > 0.0 && rays {
+        climb(mut w, drive)
+    } else {
+        if w.hook >= 0.0 || w.rack > 0.0 {
+            w.hook = -1.0
+            w.rack = 0.0
+            w.release = 14.0
+        }
+        travel(mut w, drive, fire)
+    }
+    record(mut w)
+}

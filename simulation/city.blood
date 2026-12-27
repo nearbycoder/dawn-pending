@@ -1,0 +1,83 @@
+// Coordinates are in painted city units. Y increases towards the sky.
+// A beam is a capsule with its spine 'depth' below the visible brass inlay.
+// Cables are one-way. The two tunnels leave the centre line open to the sea.
+namespace dawn
+
+pub const SEA: f64 = 0.0
+pub const PIER: f64 = 1.0
+pub const CANVAS: f64 = 2.0
+pub const SLATE: f64 = 3.0
+pub const IRON: f64 = 4.0
+pub const WIRE: f64 = 5.0
+pub const BRIDGE: f64 = 6.0
+pub const LIP: f64 = 7.0
+pub const MARBLE: f64 = 8.0
+pub const RUNWAY: f64 = 9.0
+pub const DOME: f64 = 10.0
+
+pub const SKY: f64 = 3917.0
+pub const WIDTH: f64 = 960.0
+pub const BAKER: f64 = 110.0
+pub const RACK_X: f64 = 553.0
+pub const RACK_BOTTOM: f64 = 420.0
+pub const RACK_TOP: f64 = 739.0
+
+@repr(C)
+@derive(Copy)
+pub struct Beam {
+    left: f64
+    right: f64
+    low: f64
+    high: f64
+    depth: f64
+    kind: f64
+}
+
+pub const CITY: [Beam; 33] = [
+    // Tide stairs, the bakery and a striped fish stall.
+    Beam { left: -50.0, right: 1010.0, low: -69.0, high: -69.0, depth: 6.0, kind: SEA },
+    Beam { left: 55.0, right: 280.0, low: 0.0, high: 0.0, depth: 10.0, kind: PIER },
+    Beam { left: 318.0, right: 426.0, low: 126.0, high: 126.0, depth: 7.0, kind: CANVAS },
+    Beam { left: 527.0, right: 920.0, low: 260.0, high: 260.0, depth: 10.0, kind: PIER },
+    Beam { left: 672.0, right: 758.0, low: 330.0, high: 330.0, depth: 7.0, kind: CANVAS },
+    // The cargo rack climbs from the sloping roof to the unloading dock.
+    // A well aimed kick can skip the rack via the roof across the channel.
+    Beam { left: 553.0, right: 723.0, low: 420.0, high: 447.0, depth: 10.0, kind: SLATE },
+    Beam { left: 191.0, right: 421.0, low: 596.0, high: 576.0, depth: 9.0, kind: SLATE },
+    Beam { left: 531.0, right: 696.0, low: 739.0, high: 739.0, depth: 10.0, kind: IRON },
+    Beam { left: 298.0, right: 417.0, low: 890.0, high: 890.0, depth: 6.0, kind: LIP },
+    Beam { left: 58.0, right: 211.0, low: 1027.0, high: 1040.0, depth: 9.0, kind: SLATE },
+    Beam { left: 301.0, right: 417.0, low: 1182.0, high: 1182.0, depth: 8.0, kind: IRON },
+    // The morning commute. Only a smooth wheel fits under the bridge.
+    Beam { left: 88.0, right: 919.0, low: 1324.0, high: 1324.0, depth: 2.0, kind: WIRE },
+    Beam { left: 264.0, right: 420.0, low: 1401.0, high: 1401.0, depth: 10.0, kind: BRIDGE },
+    Beam { left: 540.0, right: 660.0, low: 1401.0, high: 1401.0, depth: 10.0, kind: BRIDGE },
+    Beam { left: 555.0, right: 683.0, low: 1491.0, high: 1473.0, depth: 7.0, kind: IRON },
+    Beam { left: 800.0, right: 922.0, low: 1631.0, high: 1631.0, depth: 6.0, kind: LIP },
+    Beam { left: 538.0, right: 669.0, low: 1786.0, high: 1803.0, depth: 9.0, kind: SLATE },
+    Beam { left: 251.0, right: 412.0, low: 1946.0, high: 1936.0, depth: 9.0, kind: SLATE },
+    Beam { left: 51.0, right: 168.0, low: 2110.0, high: 2110.0, depth: 6.0, kind: LIP },
+    Beam { left: 136.0, right: 783.0, low: 2253.0, high: 2253.0, depth: 2.0, kind: WIRE },
+    Beam { left: 531.0, right: 645.0, low: 2419.0, high: 2419.0, depth: 7.0, kind: IRON },
+    // The upper wards, the orrery and two mouths of the dome.
+    Beam { left: 271.0, right: 397.0, low: 2587.0, high: 2587.0, depth: 7.0, kind: MARBLE },
+    Beam { left: 64.0, right: 159.0, low: 2740.0, high: 2752.0, depth: 8.0, kind: SLATE },
+    Beam { left: 289.0, right: 420.0, low: 2911.0, high: 2911.0, depth: 6.0, kind: LIP },
+    Beam { left: 548.0, right: 634.0, low: 3082.0, high: 3082.0, depth: 7.0, kind: MARBLE },
+    Beam { left: 762.0, right: 868.0, low: 3241.0, high: 3256.0, depth: 7.0, kind: MARBLE },
+    Beam { left: 532.0, right: 669.0, low: 3417.0, high: 3417.0, depth: 6.0, kind: LIP },
+    Beam { left: 262.0, right: 394.0, low: 3585.0, high: 3575.0, depth: 8.0, kind: MARBLE },
+    Beam { left: 55.0, right: 192.0, low: 3744.0, high: 3744.0, depth: 8.0, kind: MARBLE },
+    Beam { left: 263.0, right: 430.0, low: 3899.0, high: 3899.0, depth: 8.0, kind: RUNWAY },
+    Beam { left: 382.0, right: 428.0, low: 3972.0, high: 3972.0, depth: 10.0, kind: DOME },
+    Beam { left: 530.0, right: 825.0, low: 3899.0, high: 3899.0, depth: 8.0, kind: RUNWAY },
+    Beam { left: 532.0, right: 710.0, low: 3972.0, high: 3972.0, depth: 10.0, kind: DOME },
+]
+
+@export("dawn_count")
+pub fn count() -> i32 { CITY.len().to_i32() }
+
+@export("dawn_beam")
+pub fn beam(mut out: Beam, index: u32) {
+    if index.to_u64() < CITY.len() { out = CITY[index.to_u64()] }
+}

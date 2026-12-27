@@ -1,0 +1,183 @@
+namespace dawn
+
+// Hanging from a corner is a constraint, never a teleport to a checkpoint.
+// Arc is the angle from the outward horizontal. The same input that rolls
+// toward the building carries the wheel over the lip. Releasing drops it.
+priv fn hook_corner(mut w: Wheel, i: u64, side: f64) -> bool {
+    let b = CITY[i]
+    let ax = if side > 0.0 { b.left } else { b.right }
+    let ay = if side > 0.0 { b.low } else { b.high }
+    let clearance = if side > 0.0 { ax } else { WIDTH - ax }
+    if clearance < REACH * 2.0 + b.depth { return false }
+    let dx = (ax - w.x) * side
+    let dy = ay - b.depth - w.y
+    if dx < 4.0 || dx > REACH + b.depth || dy < -12.0 || dy > 46.0 { return false }
+    let radius = (dx * dx + dy * dy).sqrt()
+    if radius > REACH + b.depth + 1.0 { return false }
+    let arc = std.f64.atan2(-dy, dx)
+    let error = phase(w.angle - side * (arc - std.f64.HALF_PI))
+    if error.abs() > 0.31 { return false }
+    w.angle -= error
+    w.hook = i.to_f64()
+    w.side = side
+    w.arc = arc
+    w.vx = 0.0
+    w.vy = 0.0
+    w.spin = 0.0
+    w.extension = 1.0
+    w.catches += 1.0
+    w.ground = -1.0
+    landed(mut w)
+    signal(mut w, 6.0, 1.0)
+    true
+}
+
+priv fn try_hook(mut w: Wheel) -> bool {
+    if w.vy >= -45.0 || w.held_ticks > 13.0 || w.held == 0.0 || w.release > 0.0 || w.shot > 0.0 { return false }
+    for i in 0..CITY.len() {
+        let b = CITY[i]
+        if b.kind != WIRE && b.kind != SEA && near(w, b) {
+            if hook_corner(mut w, i, 1.0) || hook_corner(mut w, i, -1.0) { return true }
+        }
+    }
+    false
+}
+
+pub fn swing(mut w: Wheel, drive: f64) {
+    let b = CITY[w.hook.to_u64()]
+    let ax = if w.side > 0.0 { b.left } else { b.right }
+    let ay = if w.side > 0.0 { b.low } else { b.high }
+    let advance = drive * w.side * 3.8 * DT
+    w.arc = clamp(w.arc + advance, -1.15, std.f64.HALF_PI)
+    w.angle += advance * w.side
+    w.x = ax - w.side * (REACH + b.depth) * w.arc.cos()
+    w.y = ay - b.depth + (REACH + b.depth) * w.arc.sin()
+    if w.arc >= std.f64.HALF_PI {
+        w.vx = w.side * 94.0
+        w.vy = 0.0
+        w.ground = w.hook
+        w.hook = -1.0
+        w.nx = 0.0
+        w.ny = 1.0
+        w.spin = w.vx / REACH
+        signal(mut w, 7.0, 0.7)
+    }
+}
+
+// Two rays cradle the next peg. One tooth travels 37.7 units per eighth turn.
+pub fn climb(mut w: Wheel, drive: f64) {
+    let change = -drive * 130.0 * DT
+    w.x = RACK_X + 45.0
+    w.y = clamp(w.y + change, RACK_BOTTOM + 56.0, RACK_TOP + 45.0)
+    w.angle = -(w.y - RACK_BOTTOM) / REACH + TOOTH * 0.5
+    w.vx = 0.0
+    w.vy = 0.0
+    w.spin = 0.0
+    let tooth = ((w.y - RACK_BOTTOM) / (REACH * TOOTH)).floor()
+    if tooth != w.steps {
+        w.steps = tooth
+        signal(mut w, 8.0, 0.5)
+    }
+    if w.y >= RACK_TOP + 45.0 {
+        w.rack = 0.0
+        w.ground = 7.0
+        w.nx = 0.0
+        w.ny = 1.0
+        w.vx = -35.0
+        signal(mut w, 7.0, 0.7)
+    }
+}
+
+priv fn grip(mut w: Wheel, drive: f64) -> bool {
+    if w.held < 0.5 || drive >= 0.0 || w.release > 0.0 || w.shot > 0.0 { return false }
+    if w.x < RACK_X + 17.0 || w.x > RACK_X + 58.0 || w.y < RACK_BOTTOM || w.y > RACK_TOP + 11.0 { return false }
+    w.rack = 1.0
+    w.ground = -1.0
+    w.extension = 1.0
+    landed(mut w)
+    climb(mut w, drive)
+    signal(mut w, 8.0, 1.0)
+    true
+}
+
+priv fn reject(mut w: Wheel) {
+    w.socket = 0.0
+    w.x = WIDTH * 0.5
+    w.y = SKY - 12.0
+    w.vx = 0.0
+    w.vy = -725.0
+    w.spin = 10.7
+    w.misses += 1.0
+    w.release = 21.0
+    w.cooldown = 14.0
+    w.ground = -1.0
+    w.bypass = 15.0
+    signal(mut w, 12.0, 1.0)
+}
+
+pub fn turn_key(mut w: Wheel, drive: f64, fire: bool) {
+    // The axle provides resistance, so a single tap is a precise adjustment.
+    if fire {
+        if phase(w.angle).abs() <= FIT {
+            w.won = 1.0
+            w.angle -= phase(w.angle)
+            w.extension = 1.0
+            w.spin = 0.0
+            signal(mut w, 13.0, 1.0)
+        } else {
+            reject(mut w)
+        }
+    } else {
+        w.spin = if drive == 0.0 { 0.0 } else { ease(w.spin, drive * 1.25, 0.11) }
+        w.angle += w.spin * DT
+    }
+}
+
+priv fn enter(mut w: Wheel) -> bool {
+    let dx = WIDTH * 0.5 - w.x
+    if w.bypass > 0.0 || dx.abs() > 29.0 || w.y < SKY - 23.0 || w.y > SKY + 25.0 { return false }
+    if w.held > 0.0 {
+        reject(mut w)
+        return true
+    }
+    if w.extension > 0.05 || w.vx * dx <= 0.0 || w.vx.abs() < 85.0 || w.spin.abs() < 3.8 || w.vy.abs() > 280.0 { return false }
+    w.socket = 1.0
+    w.x = WIDTH * 0.5
+    w.y = SKY
+    w.vx = 0.0
+    w.vy = 0.0
+    w.spin = 0.0
+    w.ground = -1.0
+    signal(mut w, 11.0, 1.0)
+    true
+}
+
+priv fn roll(mut w: Wheel, drive: f64) {
+    let geared = w.extension > 0.5
+    let max_speed = if geared { 164.0 } else { 286.0 }
+    let a = if drive == 0.0 { 260.0 } else if drive * w.vx < 0.0 { 1530.0 } else { 1050.0 }
+    w.vx = ease(w.vx, drive * max_speed, a * DT)
+    w.vx += w.nx * GRAVITY * DT * 0.78
+    w.vy = -w.vx * w.nx / std.f64.max(0.55, w.ny)
+    w.spin = w.vx / reach(w)
+    w.angle += w.spin * DT
+}
+
+pub fn travel(mut w: Wheel, drive: f64, fire: bool) {
+    if try_hook(mut w) || grip(mut w, drive) { return }
+    if fire && kick(mut w) {
+        // Strike with the exact angle displayed on the preceding frame.
+    } else if w.ground >= 0.0 {
+        roll(mut w, drive)
+    } else {
+        // No horizontal steering in the air. A held direction rotates the rim
+        // for the next contact. Free spin loses only a little to bearing drag.
+        w.spin = if drive == 0.0 { w.spin * 0.997 } else { ease(w.spin, drive * 10.0, 39.0 * DT) }
+        w.angle += w.spin * DT
+    }
+    w.vy = std.f64.max(-TERMINAL, w.vy - GRAVITY * DT)
+    w.x += w.vx * DT
+    w.y += w.vy * DT
+    if enter(mut w) { return }
+    resolve(mut w)
+}
