@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+body{height:100vh;background:#061427 url(media/harbor.webp) right top/cover no-repeat;display:grid;align-items:center}
+article{position:relative;width:max-content;margin:0 0 2.8vh 8.5vw;text-align:center;isolation:isolate}
+article::before{content:"";z-index:-1;position:absolute;inset:-50% -33%;background:radial-gradient(ellipse,#08183090,transparent 70%)}
+.wordmark{--size:13.2vw;filter:drop-shadow(0 4px 17px #04172ec9)}
+p{font:400 2.2vw/1.45 var(--serif);color:#ffefc9;margin-top:3.9vh;text-shadow:0 2px 6px #07172a}
+#site{display:none;color:#ffe4a7;margin-top:2.6vh;font-weight:620;font-size:1.55vw;letter-spacing:.035em;text-shadow:0 2px 6px #07172a}
+.film #site{display:block}
+.film .wordmark{--size:12.2vw}
+.film article{margin-left:10.5vw}
+.film p{margin-top:5.6vh}
+.film #desc{font-size:2.4vw}
+</style>
+<body>
+<article>
+<h1 class="wordmark"><span>Dawn</span><span class="pending"><i></i>Pending<i></i></span></h1>
+<p id="desc">Three keys. Eight rays. One long fall.</p>
+<div id="site">nearbycoder.github.io/dawn-pending</div>
+</article>
+</body>
+</html>
