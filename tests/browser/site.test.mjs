@@ -1,0 +1,174 @@
+// Real-time integration checks. No observer, replacement rAF or save injection.
+import test,{before,after} from 'node:test'
+import assert from 'node:assert/strict'
+import {createServer} from 'node:http'
+import {launch} from './client.mjs'
+import {serve} from '../../scripts/serve.mjs'
+
+const local=process.env.BASE_URL?null:await serve()
+const base=process.env.BASE_URL||local.url
+let browser
+before(async()=>{browser=await launch()})
+after(async()=>{
+  await browser?.close()
+  local?.server.close()
+})
+
+async function visit(t,width,height,touch=false,url=base){
+  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const page=await context.newPage()
+  const errors=[]
+  page.on('pageerror',e=>errors.push(String(e)))
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+  t.after(async()=>{await context.close();assert.deepEqual(errors,[])})
+  await page.goto(url)
+  await page.evaluate(()=>document.fonts.ready)
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  return page
+}
+async function playing(page,width){
+  await page.waitForFunction(()=>document.querySelector('video').currentTime>.35)
+  await page.waitForFunction(()=>document.querySelector('track').readyState===2)
+  const info=await page.locator('video').evaluate(v=>({
+    sound:v.webkitAudioDecodedByteCount>0&&!v.muted,duration:v.duration,
+    width:v.videoWidth,track:v.textTracks[0].language,count:v.textTracks[0].cues.length,
+    line:[...v.textTracks[0].cues].find(c=>c.startTime<=27.5&&c.endTime>27.5)?.text,
+    bounds:v.getBoundingClientRect().bottom<=innerHeight
+  }))
+  assert.equal(info.sound,true)
+  assert.ok(Math.abs(info.duration-48)<.1)
+  assert.equal(info.width,width)
+  assert.equal(info.track,'en')
+  assert.equal(info.count,19)
+  assert.match(info.line,/undid breakfast/)
+  return info
+}
+
+for(const [w,h,touch] of [[1440,900,false],[390,844,true],[568,320,true]]){
+  test('watch, seek and close the voiced film · '+w+'×'+h,async t=>{
+    const page=await visit(t,w,h,touch)
+    const cta=page.getByRole('link',{name:'Watch trailer'})
+    if(touch)await cta.tap()
+    else await cta.click()
+    assert.equal(await page.locator('#film').isVisible(),true)
+    const info=await playing(page,touch?1280:1920)
+    assert.equal(info.bounds,true)
+    await page.locator('video').evaluate(v=>{v.currentTime=45})
+    await page.waitForFunction(()=>{
+      const v=document.querySelector('video')
+      return !v.seeking&&v.currentTime>45.1&&v.webkitDecodedFrameCount>1
+    })
+    const close=page.getByRole('button',{name:'Close trailer'})
+    assert.ok(await close.evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight+1))
+    if(touch)await close.tap()
+    else await page.keyboard.press('Escape')
+    await page.waitForFunction(()=>!document.querySelector('dialog#film').open&&document.querySelector('video').paused)
+    await page.getByRole('link',{name:'Play now',exact:true}).click()
+    await page.locator('[data-do=start]').waitFor({state:'visible'})
+    assert.equal(page.url(),base+'play/')
+  })
+}
+test('direct film page has a working player and a complete text alternative',async t=>{
+  const page=await visit(t,1024,768,false,base+'trailer/')
+  await page.locator('video').evaluate(v=>v.play())
+  await playing(page,1920)
+  assert.equal(await page.locator('#transcript dt').count(),9)
+  assert.equal(await page.locator('a[download]').count(),4)
+  await page.getByRole('link',{name:'Read transcript'}).click()
+  assert.ok(page.url().endsWith('#transcript'))
+})
+test('six screen gallery, captions, four input guides and hidden visitors',async t=>{
+  const page=await visit(t,1160,760)
+  const $=s=>page.locator(s)
+  await $('.sunspot').click()
+  assert.equal(await $('#whisper').innerText(),'Five more minutes.')
+  await $('#breakfast').click()
+  await page.waitForFunction(()=>document.querySelector('#aside').currentTime>.1)
+  await $('#breakfast').click()
+  assert.equal(await $('#aside').evaluate(v=>v.paused),true)
+  await $('#zoom').click()
+  assert.ok(await $('#lightbox').isVisible())
+  const sources=new Set()
+  for(let i=0;i<6;i++){
+    sources.add(await $('#big').evaluate(async img=>{await img.decode();return img.currentSrc}))
+    assert.equal(await $('#district').textContent(),await $('#caption').textContent())
+    await page.keyboard.press('ArrowRight')
+  }
+  assert.equal(sources.size,6)
+  await page.keyboard.press('Escape')
+  await $('#keyboard-tab').focus()
+  for(const name of ['touch','mouse','gamepad','keyboard']){
+    await page.keyboard.press('ArrowRight')
+    assert.ok(await $('#'+name).isVisible())
+    assert.equal(await $('[role=tab][aria-selected=true]').getAttribute('aria-controls'),name)
+  }
+  await $('#diagram').click()
+  assert.equal(await $('#diagram').getAttribute('aria-pressed'),'false')
+  await $('#knock').focus()
+  await page.keyboard.press('Enter')
+  assert.match(await $('#bark').innerText(),/Six ears/)
+  await $('#knock img').evaluate(img=>img.decode())
+  await $('#knock').click()
+  assert.equal(await $('#bark').textContent(),'')
+})
+test('small screen touch controls and gallery swipe',async t=>{
+  const page=await visit(t,320,568,true)
+  assert.ok(await page.locator('#touch').isVisible())
+  await page.locator('#zoom').scrollIntoViewIfNeeded()
+  const {x,y,width,height}=await page.locator('#zoom').boundingBox()
+  const cdp=await page.context().newCDPSession(page)
+  for(let i=0;i<8;i++){
+    await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+width*(.8-i*.09),y:y+height/2}]})
+  }
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  assert.equal(await page.locator('#slide').innerText(),'02 / 06')
+  assert.equal(await page.locator('#lightbox').isVisible(),false)
+  await page.locator('#zoom').tap()
+  await page.getByRole('button',{name:'Close gallery'}).tap()
+  await page.locator('#knock').tap()
+  assert.match(await page.locator('#bark').innerText(),/Six ears/)
+})
+
+test('play in a foreign frame, resize in place, pause on blur and fetch CORS media',async t=>{
+  // A real, separate HTTP origin. allow-same-origin is a common host setting
+  // for cross-origin iframes. Storage denial is exercised in player.test.
+  const server=createServer((req,res)=>{
+    res.setHeader('Content-Type','text/html')
+    res.end(`<!doctype html><meta charset="utf-8"><title>Host</title>
+      <style>iframe{display:block;border:0}body{margin:0}</style>
+      <iframe width="820" height="498" src="${base}play/" title="Game" allow="autoplay; gamepad; fullscreen"></iframe>
+      <button>Outside</button>`)
+  })
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  t.after(()=>{server.close()})
+  const page=await visit(t,1080,850,false,'http://127.0.0.1:'+server.address().port+'/')
+  const frame=page.frameLocator('iframe')
+  await frame.locator('[data-do=start]').click()
+  await frame.locator('body[data-mode=play]').waitFor()
+  await page.keyboard.press('Space',{delay:100})
+  await frame.locator('#cup').waitFor({state:'visible',timeout:5000})
+  await page.locator('iframe').evaluate(el=>{el.width=370;el.height=728})
+  await frame.locator('#city').evaluate(el=>new Promise(resolve=>{
+    const ro=new ResizeObserver(()=>{
+      if(el.clientWidth===370&&el.clientHeight===728){ro.disconnect();resolve()}
+    })
+    ro.observe(el)
+  }))
+  await page.getByRole('button',{name:'Outside'}).click()
+  await frame.locator('body[data-mode=pause]').waitFor()
+  await frame.getByRole('button',{name:'Resume',exact:true}).click()
+  await frame.locator('body[data-mode=play]').waitFor()
+  const cors=await page.evaluate(async base=>{
+    const data=async file=>{
+      const r=await fetch(base+file,{headers:file.endsWith('.mp4')?{Range:'bytes=0-63'}:{}})
+      const bytes=await r.arrayBuffer()
+      return [r.status,bytes.byteLength,new TextDecoder().decode(bytes.slice(0,16))]
+    }
+    return Promise.all(['trailer.mp4','trailer.en.vtt','audio/breakfast.mp3','play/dawn.wasm','media/cover.jpg'].map(data))
+  },base)
+  assert.deepEqual(cors.map(x=>x[0]),[206,200,200,200,200])
+  assert.equal(cors[0][1],64)
+  assert.match(cors[0][2],/ftyp/)
+  assert.match(cors[1][2],/^WEBVTT/)
+  assert.match(cors[3][2],/^\x00asm/)
+})
