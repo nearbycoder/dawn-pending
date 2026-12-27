@@ -149,7 +149,7 @@ nav .icon{height:1.02em;width:1.02em}
 .footer a{color:#d7e1e6;font-size:14px}
 .footer strong{color:var(--ivory);font-weight:580}
 html:has(dialog[open]){overflow:hidden}
-dialog{width:min(1140px,96vw);height:auto;border:1px solid var(--hair);background:#091c34;color:var(--ivory);padding:0;max-height:95dvh;max-width:96vw;overscroll-behavior:contain;box-shadow:0 24px 94px #010714a1}
+dialog{width:min(1140px,96vw);height:fit-content;margin:auto;border:1px solid var(--hair);background:#091c34;color:var(--ivory);padding:0;max-height:95dvh;max-width:96vw;overscroll-behavior:contain;box-shadow:0 24px 94px #010714a1}
 dialog::backdrop{background:#020a18de;backdrop-filter:blur(6px)}
 dialog video,.image-wrap img{display:block;aspect-ratio:16/9;width:100%;max-height:calc(91dvh - 70px);background:#030d1d;object-fit:contain}
 .dialog-row{margin:0;padding:12px 18px}
@@ -303,3 +303,7 @@ dialog video,.image-wrap img{display:block;aspect-ratio:16/9;width:100%;max-heig
   .whisper{max-width:38%;font-size:14px}
 }
 #big,.frame img{-webkit-user-drag:none;user-select:none;touch-action:pan-y}
+/* Native cues can shrink below 10px when the full frame fits a phone. */
+@media(max-width:600px){
+  video:not(:fullscreen)::cue{font-size:14px}
+}

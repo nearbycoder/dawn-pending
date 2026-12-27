@@ -39,6 +39,7 @@ async function playing(page,width){
   assert.ok(Math.abs(info.duration-48)<.1)
   assert.equal(info.width,width)
   assert.equal(info.track,'en')
+  assert.equal(await page.locator('video').evaluate(v=>v.textTracks[0].mode),'showing')
   assert.equal(info.count,19)
   assert.match(info.line,/undid breakfast/)
   return info
@@ -53,6 +54,10 @@ for(const [w,h,touch] of [[1440,900,false],[390,844,true],[568,320,true]]){
     assert.equal(await page.locator('#film').isVisible(),true)
     const info=await playing(page,touch?1280:1920)
     assert.equal(info.bounds,true)
+    const gap=await page.locator('#film').evaluate(dialog=>{
+      return dialog.clientHeight-[...dialog.children].reduce((h,item)=>h+item.offsetHeight,0)
+    })
+    assert.ok(Math.abs(gap)<3,'trailer dialog has '+gap+' px of blank space')
     await page.locator('video').evaluate(v=>{v.currentTime=45})
     await page.waitForFunction(()=>{
       const v=document.querySelector('video')
@@ -216,3 +221,29 @@ test('touch input in a storage-free sandbox leaves the host scroll position alon
   await frame.locator('#pause').waitFor()
   assert.equal(await page.evaluate(()=>scrollY),0)
 })
+
+if(process.env.BROWSERS?.split(',').includes('webkit')){
+  test('WebKit initially displays captions and respects a viewer who turns them off',async t=>{
+    const safari=await launch('webkit')
+    t.after(()=>safari.close())
+    const page=await safari.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+    for(const path of ['','trailer/']){
+      await page.goto(base+path)
+      const watch=page.getByRole('link',{name:'Watch trailer'})
+      const vid=page.locator('video')
+      if(path)await vid.evaluate(v=>v.play())
+      else await watch.tap()
+      await page.waitForFunction(()=>{
+        const v=document.querySelector('video')
+        return v.currentTime>.15&&v.textTracks[0]?.cues?.length===19
+      })
+      assert.equal(await vid.evaluate(v=>v.textTracks[0].mode),'showing')
+      await vid.evaluate(v=>{v.pause();v.textTracks[0].mode='disabled'})
+      if(!path){
+        await page.getByRole('button',{name:'Close trailer'}).tap()
+        await watch.tap()
+      }else await vid.evaluate(v=>v.play())
+      assert.equal(await vid.evaluate(v=>v.textTracks[0].mode),'disabled')
+    }
+  })
+}
