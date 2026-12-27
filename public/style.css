@@ -1,0 +1,72 @@
+@font-face{font-family:Marcellus;src:url('fonts/marcellus.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url('fonts/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
+:root{
+  color-scheme:dark;--ink:#06162b;--deep:#050e1e;--blue:#173258;--ivory:#fff2cf;
+  --line:#ecb76d6b;--gold:#f6c275;--bright:#ffe1a1;--soft:#bed0e0;--mint:#91e3ce;
+  --serif:Marcellus,"Palatino Linotype",Georgia,serif;
+  --sans:"DM Sans",system-ui,sans-serif;
+  background:var(--ink);color:var(--ivory);font-family:var(--sans);
+  font-synthesis:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,ul,dl,dd,ol,figure{margin:0}
+a{color:inherit;text-underline-offset:.22em}
+h1,h2,h3,h4{font:400 1em/1.09 var(--serif);text-wrap:balance}
+a,button,input,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,input,select{color:inherit;font:inherit}
+button,summary{cursor:pointer}
+button{background:none;border:none;padding:0}
+button[disabled]{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+[hidden]{display:none!important}
+svg{display:block}
+.icon{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);padding:0}
+::selection{background:#ffd17b;color:#141c39}
+.eyebrow{display:flex;align-items:center;gap:.9em;font-size:.72rem;line-height:1.5;font-weight:680;letter-spacing:.19em;text-transform:uppercase;color:var(--gold)}
+.eyebrow .icon{width:1em;height:1em}
+.wordmark{
+  --size:108px;display:flex;flex-direction:column;align-items:center;width:max-content;
+  font:400 var(--size)/.99 var(--serif);color:var(--ivory);
+  letter-spacing:.013em;text-transform:uppercase;text-align:center;
+  filter:drop-shadow(0 4px 15px #05183199);
+}
+.wordmark>span:first-child{
+  display:block;
+  background:linear-gradient(172deg,#fffbe3 8%,#ffebb9 59%,#edb967);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+  padding-right:.006em;
+}
+.wordmark .pending{
+  color:var(--gold);letter-spacing:.36em;text-indent:.36em;
+  font:.275em/1.3 var(--serif);font-variant:normal;
+  display:flex;align-items:center;justify-content:center;width:97%;gap:.31em;
+}
+.pending i{height:1px;flex:1;background:linear-gradient(to left,currentColor,transparent);position:relative}
+.pending i:last-child{transform:rotate(180deg)}
+.pending i::after{content:"";position:absolute;top:50%;right:0;width:.21em;aspect-ratio:1;background:currentColor;transform:translateY(-50%) rotate(45deg)}
+.button,.round{
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;position:relative;
+  font-weight:650;letter-spacing:.018em;gap:.7em;min-height:50px;padding:.7em 1.75em;border-radius:4px;
+  background:linear-gradient(180deg,#152c49c9,#0a1b33ed);
+  color:var(--ivory);border:1px solid #ecbf7c88;
+  transition:background .16s,color .16s,border-color .16s,box-shadow .16s,transform .16s;
+}
+.button.primary{
+  color:#231b20;border:1px solid #ffd98e;
+  background:linear-gradient(174deg,#ffe4a4,#fac673 60%,#efad57);
+  box-shadow:inset 0 0 0 2px #ffdd87,inset 0 0 0 3px #ab6f2c9c,0 2px 4px #0d0f20b0,0 0 26px #f2b05e2b;
+}
+.button.primary .icon{height:1.05em;width:1.05em}
+.round{width:44px;height:44px;padding:0;min-height:0;flex:none;border-radius:50%}
+.round .icon{width:21px;height:21px}
+.textbtn{color:var(--soft);display:inline-flex;align-items:center;justify-content:center;min-height:42px;gap:.56em;text-decoration:none;transition:color .14s;font-weight:550}
+.textbtn .icon{color:var(--gold);height:1.2em;width:1.2em}
+@media(hover:hover){
+  .button:hover,.round:hover{color:#ffedc2;border-color:var(--bright);box-shadow:0 2px 18px #f4ae5024,inset 0 0 19px #d5954c26}
+  .button.primary:hover{color:#11182a;background:linear-gradient(170deg,#fff5c4,#ffd688 67%,#f7b455);box-shadow:inset 0 0 0 2px #ffe6a1,inset 0 0 0 3px #ac7434,0 0 32px #feb95765}
+  .textbtn:hover{color:#fff4d1}
+}
+.button:active,.round:active{transform:scale(.97)}
+@media(forced-colors:active){.wordmark>span:first-child{background:none;color:CanvasText}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

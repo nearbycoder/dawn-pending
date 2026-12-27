@@ -5,3 +5,6 @@
 *.webp binary
 *.png binary
 *.woff2 binary
+
+*.flac binary
+*.jpg binary

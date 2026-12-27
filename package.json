@@ -9,7 +9,8 @@
     "build": "./scripts/blood.sh",
     "test": "./scripts/blood.sh test && npm run build && node --test tests/*.test.mjs",
     "serve": "node scripts/serve.mjs",
-    "check": "./scripts/blood.sh check && ./scripts/blood.sh lint"
+    "check": "./scripts/blood.sh check && ./scripts/blood.sh lint",
+    "test:player": "node --test --test-concurrency=1 tests/browser/player.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"

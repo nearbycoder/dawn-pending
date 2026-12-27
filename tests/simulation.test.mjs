@@ -122,3 +122,23 @@ test('fuzzed input cannot escape the chart or tunnel through the water',async()=
     }
   }
 })
+
+test('the entire climb works with controls sampled in tenths of a second',async()=>{
+  const g=await openGame(bytes)
+  const inputs=route('winding')
+  for(const [duration] of inputs)assert.equal(duration%12,0)
+  play(g,inputs)
+  assert.equal(g.state.ticks,9745)
+  assert.equal(g.state.won,1)
+  assert.equal(g.state.breakfast,1)
+})
+
+test('the trailer run loses a whole morning, recovers and wins without resetting',async()=>{
+  const g=await openGame(bytes)
+  const log=play(g,route('shutters'))
+  assert.equal(g.state.won,1)
+  assert.equal(g.state.ticks,12059)
+  assert.equal(g.state.breakfast,-1)
+  assert.equal(g.state.deepest,3968)
+  assert.deepEqual(log.filter(e=>[6,11,12,13,14].includes(e.id)).map(e=>e.id),[11,12,14,11,12,6,11,13])
+})
