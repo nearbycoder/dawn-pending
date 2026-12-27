@@ -37,21 +37,50 @@ for(const group of [viewer,document.querySelector('.gallery')]){
     }
   })
 }
-for(const el of [$('zoom'),$('big')]){
-  let x=0,y=0,moved=false
+const zoom=$('zoom')
+function enlarge(){
+  if(viewer.open)return
+  zoom.focus({preventScroll:true})
+  viewer.showModal()
+  change(0)
+}
+// Consume only the tap that opened the dialog. A compatibility click at
+// the same coordinates could otherwise hit its backdrop or a pager button.
+zoom.addEventListener('touchend',e=>{
+  if(viewer.open&&e.cancelable)e.preventDefault()
+},{passive:false})
+for(const el of [zoom,$('big')]){
+  let press=null,ignoreClick=false
   el.addEventListener('pointerdown',e=>{
-    x=e.clientX;y=e.clientY;moved=false
+    press=null
+    ignoreClick=true
+    if(!e.isPrimary||e.button!==0)return
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
     el.setPointerCapture(e.pointerId)
   })
-  el.addEventListener('pointerup',e=>{
-    const d=e.clientX-x
-    if(Math.abs(d)>45&&Math.abs(e.clientY-y)<65){
-      moved=true;change(d<0?1:-1)
+  for(const type of ['pointercancel','lostpointercapture']){
+    el.addEventListener(type,e=>{if(press?.id===e.pointerId)press=null})
+  }
+  function track(e){
+    if(press?.id!==e.pointerId)return
+    const dx=e.clientX-press.x,dy=e.clientY-press.y
+    if(Math.hypot(dx,dy)>10)press.moved=true
+    if(e.type==='pointermove')return
+    const tap=!press.moved
+    press=null
+    if(Math.abs(dx)>45&&Math.abs(dy)<65&&Math.abs(dx)>Math.abs(dy)){
+      change(dx<0?1:-1)
+    }else if(tap&&el===zoom){
+      // A fast swipe can suppress the next touch's compatibility click.
+      if(e.pointerType==='touch')enlarge()
+      else ignoreClick=false
     }
-  })
-  el.addEventListener('click',e=>{
-    if(moved&&e.detail){e.preventDefault();moved=false;return}
-    if(el.id==='zoom'){viewer.showModal();change(0)}
+  }
+  el.addEventListener('pointermove',track)
+  el.addEventListener('pointerup',track)
+  if(el===zoom)el.addEventListener('click',e=>{
+    if(e.detail&&ignoreClick){e.preventDefault();return}
+    enlarge()
   })
 }
 for(const dialog of [film,viewer]){
