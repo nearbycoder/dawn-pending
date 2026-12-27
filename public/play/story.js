@@ -24,10 +24,8 @@ export class Story{
     this.until=0
     this.talkAt=s.ticks/120+.32
     this.playing=''
-    this.pending=''
     this.clock=s.ticks/120
     this.lastNote=-30
-    this.drops=0
     this.finished=false
     this.finalBeat=0
     this.contextActive=false
@@ -49,7 +47,6 @@ export class Story{
   event(s){
     this.clock=s.ticks/120
     if(this.bakery&&!s.bakery){
-      this.drops++
       this.note(incidentals.find(k=>!this.seen.has(k)&&k!==this.playing)||'gulls',6,6)
     }
     this.bakery=s.bakery
@@ -66,12 +63,11 @@ export class Story{
   }
   end(){
     this.waiting=[]
-    this.sound.say(null)
-    this.playing=''
-    this.pending=''
+    // A quick lock may arrive halfway through the confession. Carry the
+    // current sentence (and its caption) across the change of clock.
+    this.until=Math.max(0,this.until-this.clock)
     this.talkAt=1.75
     this.clock=0
-    this.until=0
   }
   speak(key){
     this.playing=key
@@ -92,15 +88,20 @@ export class Story{
       if(now<this.until)return
       this.seen.add(this.playing)
       const first=this.playing==='sky'
-      const last=this.playing==='knew'
+      const last=this.playing==='knew'||this.playing==='hot'
       const pause=this.contextActive?2.45:this.playing==='lamp'?1.24:2.03
       this.playing=''
-      this.talkAt=now+(s.won?(last?1.25:.66):first?.72:pause)
+      this.talkAt=s.won?Math.max(1.75,now+(last?1.25:.66)):now+(first?.72:pause)
       this.contextActive=false
     }
     if(now<this.talkAt)return
     if(s.won){
       const coda=chapters.at(-1)[1]
+      if(this.clears&&s.breakfast===1&&this.finalBeat===coda.length){
+        this.finalBeat++
+        this.speak('hot')
+        return
+      }
       if(this.finalBeat>=coda.length){this.finished=true;return}
       this.speak(coda[this.finalBeat++])
       return

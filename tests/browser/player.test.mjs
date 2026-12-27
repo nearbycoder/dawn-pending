@@ -193,7 +193,11 @@ if(engines.includes('chromium')){
     await c.page.keyboard.press('m')
     await c.run(route('sunrise').slice(1))
     assert.equal((await c.state()).mode,'finale')
-    await c.frames(238)
+    // Finish the line that was in progress at lock before the coda.
+    for(let i=0;i<18;i++){
+      if(await c.page.locator('#caption span').textContent()===lines.view[2])break
+      await c.frames(60)
+    }
     assert.equal(await c.page.locator('#caption span').textContent(),lines.view[2])
     await c.click('skip')
     await c.click('records')
