@@ -145,6 +145,7 @@ test('play in a foreign frame, resize in place, pause on blur and fetch CORS med
   const frame=page.frameLocator('iframe')
   await frame.locator('[data-do=start]').click()
   await frame.locator('body[data-mode=play]').waitFor()
+  await frame.locator('#prompt').filter({hasText:'kick off the pier'}).waitFor()
   await page.keyboard.press('Space',{delay:100})
   await frame.locator('#cup').waitFor({state:'visible',timeout:5000})
   await page.locator('iframe').evaluate(el=>{el.width=370;el.height=728})
@@ -171,4 +172,47 @@ test('play in a foreign frame, resize in place, pause on blur and fetch CORS med
   assert.match(cors[0][2],/ftyp/)
   assert.match(cors[1][2],/^WEBVTT/)
   assert.match(cors[3][2],/^\x00asm/)
+})
+
+test('cross-origin arcade can play the video with English captions and the voice clip',async t=>{
+  const host=createServer((req,res)=>{
+    res.setHeader('Content-Type','text/html')
+    res.end(`<!doctype html><meta charset="utf-8"><title>Media host</title>
+      <video controls width="700" crossorigin="anonymous" src="${base}trailer.mp4">
+      <track kind="captions" srclang="en" label="English" src="${base}trailer.en.vtt" default></video>
+      <audio crossorigin="anonymous" src="${base}audio/breakfast.mp3"></audio>`)
+  })
+  await new Promise(resolve=>host.listen(0,'127.0.0.1',resolve))
+  t.after(()=>host.close())
+  const page=await visit(t,920,680,false,'http://127.0.0.1:'+host.address().port+'/')
+  await page.locator('video').evaluate(v=>v.play())
+  await playing(page,1920)
+  await page.locator('video').evaluate(v=>{v.currentTime=27.05})
+  await page.waitForFunction(()=>document.querySelector('video').textTracks[0].activeCues[0]?.text.includes('undid breakfast'))
+  await page.locator('video').evaluate(v=>v.pause())
+  await page.locator('audio').evaluate(a=>a.play())
+  await page.waitForFunction(()=>document.querySelector('audio').currentTime>.3)
+  assert.ok(await page.locator('audio').evaluate(a=>a.webkitAudioDecodedByteCount>0&&Math.abs(a.duration-2.74)<.09))
+})
+
+test('touch input in a storage-free sandbox leaves the host scroll position alone',async t=>{
+  const server=createServer((req,res)=>{
+    res.setHeader('Content-Type','text/html')
+    res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Phone</title><style>body{margin:0;height:180vh}iframe{border:none;width:100%}</style>
+      <iframe height="640" sandbox="allow-scripts" allow="autoplay" src="${base}play/"></iframe>`)
+  })
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  t.after(()=>server.close())
+  const page=await visit(t,390,844,true,'http://127.0.0.1:'+server.address().port+'/')
+  const frame=page.frameLocator('iframe')
+  await frame.locator('#title').waitFor()
+  assert.match(await frame.locator('#title .save-note').textContent(),/Storage unavailable/)
+  await frame.locator('[data-do=start]').tap()
+  await frame.locator('#prompt').filter({hasText:'Tap the sun'}).waitFor()
+  await frame.locator('.hold[data-input=rays]').tap()
+  await frame.locator('#cup').waitFor({state:'visible',timeout:5000})
+  await frame.locator('[data-do=pause]').tap()
+  await frame.locator('#pause').waitFor()
+  assert.equal(await page.evaluate(()=>scrollY),0)
 })

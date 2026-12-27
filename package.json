@@ -13,7 +13,9 @@
     "test:player": "node --test --test-concurrency=1 tests/browser/player.test.mjs",
     "film": "./scripts/film.sh",
     "test:site": "node --test --test-concurrency=1 tests/browser/site.test.mjs tests/browser/access.test.mjs",
-    "qa": "npm run check && npm test && npm run test:player && npm run test:site"
+    "qa": "npm run check && npm test && npm run test:player && npm run test:site",
+    "verify": "node scripts/verify.mjs",
+    "test:media": "node scripts/media.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
