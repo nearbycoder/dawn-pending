@@ -46,7 +46,10 @@ async function verify(file){
   const r=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)})
   assert.equal(r.status,200,url.href)
   const header=key=>r.headers.get(key)
-  if(mime[ext])assert.equal(header('content-type')?.split(';')[0],mime[ext],file+' MIME type')
+  const type=header('content-type')?.split(';')[0]
+  // Pages serves MP3s as audio/mp3. Local and other servers use audio/mpeg.
+  if(ext==='.mp3')assert.ok([mime[ext],'audio/mp3'].includes(type),file+' MIME type '+type)
+  else if(mime[ext])assert.equal(type,mime[ext],file+' MIME type')
   if(ext==='.js')assert.match(header('content-type'),/javascript/)
   if(cors.has(file))assert.equal(header('access-control-allow-origin'),'*',file+' CORS')
   if(file==='play/index.html'){
