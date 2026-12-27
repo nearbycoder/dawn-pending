@@ -118,22 +118,108 @@ test('six screen gallery, captions, four input guides and hidden visitors',async
   await $('#knock').click()
   assert.equal(await $('#bark').textContent(),'')
 })
+async function swipe(page,el,points,cancel=false){
+  const {x,y,width,height}=await el.boundingBox()
+  const cdp=await page.context().newCDPSession(page)
+  try{
+    for(const [i,[u,v]] of points.entries()){
+      await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',
+        touchPoints:[{x:x+width*u,y:y+height*v}]})
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]})
+  }finally{await cdp.detach()}
+}
+
 test('small screen touch controls and gallery swipe',async t=>{
   const page=await visit(t,320,568,true)
   assert.ok(await page.locator('#touch').isVisible())
   await page.locator('#zoom').scrollIntoViewIfNeeded()
-  const {x,y,width,height}=await page.locator('#zoom').boundingBox()
-  const cdp=await page.context().newCDPSession(page)
-  for(let i=0;i<8;i++){
-    await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+width*(.8-i*.09),y:y+height/2}]})
-  }
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  await swipe(page,page.locator('#zoom'),Array.from({length:8},(_,i)=>[.8-i*.09,.5]))
   assert.equal(await page.locator('#slide').innerText(),'02 / 06')
   assert.equal(await page.locator('#lightbox').isVisible(),false)
   await page.locator('#zoom').tap()
   await page.getByRole('button',{name:'Close gallery'}).tap()
   await page.locator('#knock').tap()
   assert.match(await page.locator('#bark').innerText(),/Six ears/)
+})
+
+test('a tap immediately after a fast swipe opens exactly once without a compatibility click',async t=>{
+  const page=await visit(t,320,568,true)
+  const zoom=page.locator('#zoom'),box=page.locator('#lightbox')
+  await zoom.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
+  await box.evaluate(el=>{
+    window.galleryEvents=[]
+    el.addEventListener('beforetoggle',e=>window.galleryEvents.push(e.newState))
+  })
+  const {x,y,width:w,height:h}=await zoom.boundingBox()
+  await swipe(page,zoom,[[.88,.5],[.55,.5],[.12,.5]])
+  assert.equal(await page.locator('#slide').textContent(),'02 / 06')
+  assert.equal(await box.isVisible(),false)
+  // Some Chromium builds suppress the next tap's compatibility click after
+  // a fling. Reproduce that policy even when the test machine sends one.
+  await zoom.evaluate(el=>{
+    el.addEventListener('touchend',e=>e.preventDefault(),{once:true,passive:false})
+    el.addEventListener('click',()=>window.galleryEvents.push('click'),{once:true})
+  })
+  await page.touchscreen.tap(x+w/2,y+h/2)
+  assert.equal(await box.isVisible(),true)
+  assert.equal(await page.locator('#caption').textContent(),'The cargo lift')
+  assert.equal(await page.locator('#big').getAttribute('src'),'media/lift.jpg')
+  await box.getByRole('button',{name:'Close gallery'}).tap()
+  assert.equal(await box.isVisible(),false)
+  assert.deepEqual(await page.evaluate(()=>window.galleryEvents),['open','closed'])
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'zoom')
+})
+
+test('a normal touch cannot click through the new backdrop and enlarged swipes still work',async t=>{
+  const page=await visit(t,320,568,true)
+  const zoom=page.locator('#zoom'),box=page.locator('#lightbox')
+  await zoom.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}))
+  // This tap is outside the bounds of the centred dialog it will open.
+  await zoom.tap({position:{x:24,y:24}})
+  assert.equal(await box.isVisible(),true)
+  assert.equal(await page.locator('#caption').textContent(),'The fish market')
+  await swipe(page,page.locator('#big'),[[.18,.55],[.42,.5],[.84,.5]])
+  assert.equal(await page.locator('#caption').textContent(),'The sky socket')
+  assert.equal(await page.locator('#slide').textContent(),'06 / 06')
+  await page.touchscreen.tap(25,25)
+  assert.equal(await box.isVisible(),false)
+})
+
+test('cancelled touches, short drags and vertical scrolling never zoom or change scenes',async t=>{
+  const page=await visit(t,320,568,true)
+  const zoom=page.locator('#zoom')
+  await zoom.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+  const y=await page.evaluate(()=>scrollY)
+  await swipe(page,zoom,[[.87,.5],[.44,.5],[.15,.5]],true)
+  await swipe(page,zoom,[[.5,.5],[.6,.5],[.5,.5]])
+  await swipe(page,zoom,[[.55,.9],[.53,.63],[.51,.35],[.5,.12]])
+  await page.waitForFunction(top=>scrollY>top+5,y,{timeout:2000})
+  assert.equal(await page.locator('#lightbox').isVisible(),false)
+  assert.equal(await page.locator('#slide').textContent(),'01 / 06')
+})
+
+test('a mouse drag skips zoom while keyboard and subsequent clicks still open the selection',async t=>{
+  const page=await visit(t,1160,760)
+  const zoom=page.locator('#zoom'),box=page.locator('#lightbox')
+  await zoom.scrollIntoViewIfNeeded()
+  const {x,y,width:w,height:h}=await zoom.boundingBox()
+  await page.mouse.move(x+w*.85,y+h/2)
+  await page.mouse.down()
+  await page.mouse.move(x+w*.15,y+h/2,{steps:6})
+  await page.mouse.up()
+  assert.equal(await box.isVisible(),false)
+  assert.equal(await page.locator('#slide').textContent(),'02 / 06')
+  await zoom.focus()
+  for(const key of ['Enter','Space']){
+    await page.keyboard.press(key)
+    assert.equal(await box.isVisible(),true)
+    assert.equal(await page.locator('#caption').textContent(),'The cargo lift')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'zoom')
+  }
+  await zoom.click()
+  assert.equal(await box.isVisible(),true)
 })
 
 test('play in a foreign frame, resize in place, pause on blur and fetch CORS media',async t=>{
