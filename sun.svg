@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+ <circle r="31" fill="#081b36"/>
+ <g id="pair" fill="#ffcd70">
+  <path id="cross" d="M0-31 3-16 0-12-3-16ZM31 0 16 3 12 0 16-3ZM0 31-3 16 0 12 3 16ZM-31 0-16-3-12 0-16 3Z"/>
+  <use href="#cross" transform="rotate(45)"/>
+ </g>
+ <circle r="15.5" fill="#955222" stroke="#ffd77d" stroke-width="2.4"/>
+ <circle r="11.7" fill="#fff0b6"/>
+ <g fill="#492811"><ellipse cx="-4" cy="0" rx="1.35" ry="3"/><ellipse cx="4" cy="0" rx="1.35" ry="3"/></g>
+</svg>

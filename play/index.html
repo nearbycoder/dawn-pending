@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08182d">
+<meta name="description" content="Roll a brass sun up a sleeping city. Three keys, eight rays and one very long fall. Play Dawn Pending for free.">
+<meta property="og:title" content="Play Dawn Pending">
+<meta property="og:description" content="The city would like its morning back.">
+<meta property="og:image" content="https://nearbycoder.github.io/dawn-pending/media/cover.jpg">
+<title>Play Dawn Pending</title>
+<link rel="icon" href="../sun.svg">
+<link rel="preload" href="../fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="play.css">
+<script type="module" src="main.js"></script>
+</head>
+<body data-mode="loading" data-input="keys">
+<main id="game">
+  <canvas id="city" tabindex="-1" aria-label="The sleeping city. Roll the sun up the brass ledges to the observatory." aria-describedby="goal"></canvas>
+
+  <section id="loading" class="layer" aria-live="polite">
+    <img src="../sun.svg" width="74" height="74" alt="">
+    <p id="status">Winding the clockwork…</p>
+    <button class="button primary" data-do="reload" hidden>Try again</button>
+    <noscript>This game needs JavaScript and WebAssembly.</noscript>
+  </section>
+
+  <section class="layer" id="title" hidden aria-labelledby="name">
+    <div class="title-stack">
+      <div class="crest" aria-hidden="true"><img alt="" src="../media/pendant.webp"></div>
+      <h1 id="name" class="wordmark"><span>Dawn</span> <span class="pending"><i></i>Pending<i></i></span></h1>
+      <p id="goal">Bring the sun to the observatory.</p>
+      <button class="button primary" data-do="start"><svg class="icon" aria-hidden="true"><use href="../icons.svg#play"/></svg><span id="start-label">Begin the climb</span></button>
+      <div class="options">
+        <button class="textbtn" data-do="help"><svg class="icon"><use href="../icons.svg#book"/></svg>How to play</button>
+        <button class="textbtn" data-do="settings"><svg class="icon"><use href="../icons.svg#gear"/></svg>Settings</button>
+        <button class="textbtn records" data-do="records" hidden><svg class="icon"><use href="../icons.svg#clock"/></svg>Records</button>
+      </div>
+      <p class="save-note"></p>
+    </div>
+    <a class="textbtn site" href="../" target="_top"><svg class="icon"><use href="../icons.svg#back"/></svg>Game site</a>
+  </section>
+
+  <section id="climb" hidden aria-label="Climb">
+    <div id="readout">
+      <div class="gauge" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" stroke="#9d88636e"/><circle id="arc" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" stroke="#ffce76"/></svg>
+        <svg class="icon"><use href="../icons.svg#rays"/></svg>
+      </div>
+      <div>
+        <div id="ward">Fish Market</div>
+        <div class="metrics"><span id="altitude">0 m</span><span id="clock" hidden></span><svg id="cup" class="icon" aria-label="Breakfast is served" role="img" hidden><use href="../icons.svg#cup"/></svg></div>
+      </div>
+    </div>
+    <div id="prompt" hidden></div>
+    <div id="toast" aria-live="polite" hidden></div>
+    <div class="pad" id="touch">
+      <button class="hold" data-input="left" aria-label="Hold to roll or turn left"><svg class="icon"><use href="../icons.svg#left"/></svg></button>
+      <button class="hold" data-input="right" aria-label="Hold to roll or turn right"><svg class="icon"><use href="../icons.svg#right"/></svg></button>
+      <button class="hold extend" data-input="rays" aria-label="Hold to extend rays"><svg class="icon"><use href="../icons.svg#rays"/></svg></button>
+    </div>
+    <div id="legend" aria-hidden="true"></div>
+    <div id="again-hold" hidden>Hold to restart</div>
+  </section>
+  <div id="toolbar" hidden>
+    <button class="round" data-do="mute" aria-label="Mute sound" title="Mute sound (M)"><svg class="icon"><use href="../icons.svg#volume"/></svg></button>
+    <button class="round" data-do="fullscreen" aria-label="Full screen" title="Full screen (F)"><svg class="icon"><use href="../icons.svg#full"/></svg></button>
+    <button class="round" data-do="pause" aria-label="Pause" title="Pause (Esc)" hidden><svg class="icon"><use href="../icons.svg#pause"/></svg></button>
+  </div>
+
+  <section class="layer modal" id="pause" hidden aria-labelledby="pause-head">
+    <div class="panel">
+      <div class="eyebrow" id="pause-ward">Fish Market</div>
+      <h2 id="pause-head">Paused</h2>
+      <p class="stats" id="pause-stat"></p>
+      <div class="choices">
+        <button class="button primary" data-do="resume"><svg class="icon"><use href="../icons.svg#play"/></svg>Resume</button>
+        <button class="textbtn" data-do="help"><svg class="icon"><use href="../icons.svg#book"/></svg>How to play</button>
+        <button class="textbtn" data-do="settings"><svg class="icon"><use href="../icons.svg#gear"/></svg>Settings</button>
+        <button class="textbtn" data-do="restart"><svg class="icon"><use href="../icons.svg#reset"/></svg>Start over</button>
+        <button class="textbtn" data-do="title"><svg class="icon"><use href="../icons.svg#home"/></svg>Title screen</button>
+      </div>
+      <p class="save-note"></p>
+    </div>
+  </section>
+
+  <section class="layer modal" id="restart" hidden aria-labelledby="restart-head">
+    <div class="panel">
+      <div class="eyebrow">Return to the pier</div>
+      <h2 id="restart-head">Start over?</h2>
+      <p>This replaces the current climb. Your records will stay.</p>
+      <div class="choices">
+        <button class="button primary" data-do="resume">Keep climbing</button>
+        <button class="textbtn" data-do="new"><svg class="icon"><use href="../icons.svg#reset"/></svg>Yes, start over</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer modal" id="help" hidden aria-labelledby="help-head">
+    <div class="panel wide">
+      <h2 id="help-head">How to play</h2>
+      <div class="scroll brief" tabindex="0" aria-label="Climbing instructions">
+        <p>Climb the brass ledges to the empty socket 390 metres above the pier. The streets wake as you rise and go back to bed when you fall.</p>
+        <dl id="bindings">
+          <div data-for="keys"><dt>Keyboard</dt><dd><b>A / D</b> or ← / → to roll. Hold <b>Space</b> for rays. <b>Esc</b> pauses. Hold <b>R</b> to restart.</dd></div>
+          <div data-for="touch"><dt>Touch</dt><dd>Hold either arrow with one thumb. Tap the sun with the other to kick. Hold it to keep your rays out.</dd></div>
+          <div data-for="mouse"><dt>Mouse</dt><dd>Point at the left or right third of the scene to roll. Aim at the middle third to coast. Hold the left button for rays.</dd></div>
+          <div data-for="pad"><dt>Gamepad</dt><dd>Use the left stick or D-pad to roll. Hold the bottom face button or right trigger for rays. Menu pauses. Hold the top button to restart.</dd></div>
+        </dl>
+        <h3>On the pier</h3>
+        <p>Let the sun come to a stop, then tap to extend. A ray against the pier kicks you up. Release to roll, then kick again with a running start. The brass dots show where the rays will land. In the air you can turn, but you can’t steer. Stop for a moment to see a glint on the next ledge.</p>
+        <h3>At the fish market</h3>
+        <p>Roll under the striped stall with your rays in. Kick back left onto the sloping roof. Hold left and extend against the right side of the cargo rack to walk up its teeth.</p>
+        <h3>A save on the way down</h3>
+        <p>Open the rays just below a balcony lip. Keep them out and turn toward the ledge to swing up. A gap between two rays can catch a cable even at full speed. Retract for the low bridge.</p>
+        <h3>At the observatory</h3>
+        <p>Roll quickly through the slot with your rays in. Turn until the grooves glow mint. Extend once to lock. An early kick can cost the whole climb.</p>
+        <h3>Breakfast stays served</h3>
+        <p>Once the bakery opens, reach the socket without putting the baker back to bed. Watch for the little cup by your height.</p>
+      </div>
+      <button class="button" data-do="back"><svg class="icon"><use href="../icons.svg#back"/></svg>Back</button>
+    </div>
+  </section>
+
+  <section class="layer modal" id="settings" hidden aria-labelledby="settings-head">
+    <div class="panel wide">
+      <h2 id="settings-head">Settings</h2>
+      <div class="scroll settings-list">
+        <label>Mute all<input type="checkbox" name="muted"></label>
+        <label>Voice<input type="range" min="0" max="100" name="speech"><output></output></label>
+        <label>Music<input type="range" min="0" max="100" name="music"><output></output></label>
+        <label>Effects<input type="range" min="0" max="100" name="fx"><output></output></label>
+        <label>Ambience<input type="range" min="0" max="100" name="air"><output></output></label>
+        <label>Captions<input type="checkbox" name="captions"></label>
+        <label>Reduced motion<input type="checkbox" name="reduced"></label>
+        <label>Climbing hints<input type="checkbox" name="hints"></label>
+        <label>Show touch controls<input type="checkbox" name="buttons"></label>
+        <label>Show run timer<input type="checkbox" name="timer"></label>
+      </div>
+      <button class="button" data-do="back"><svg class="icon"><use href="../icons.svg#back"/></svg>Back</button>
+    </div>
+  </section>
+
+  <section class="layer" id="finale" hidden aria-label="First light">
+    <button class="textbtn" data-do="skip">Skip <svg class="icon"><use href="../icons.svg#arrow"/></svg></button>
+  </section>
+  <section class="layer" id="results" hidden aria-labelledby="morning-head">
+    <div class="ledger">
+      <div class="eyebrow">The observatory clock</div>
+      <h2 id="morning-head">Good morning.</h2>
+      <p class="last" id="result-note"></p>
+      <dl class="score" id="numbers"></dl>
+      <p id="badge"><svg class="icon"><use href="../icons.svg#cup"/></svg><span>Breakfast stays served</span></p>
+      <div class="options">
+        <button class="button primary" data-do="new"><svg class="icon"><use href="../icons.svg#reset"/></svg>Climb again</button>
+        <button class="textbtn" data-do="records"><svg class="icon"><use href="../icons.svg#clock"/></svg>Records</button>
+        <button class="textbtn" data-do="title">Title screen</button>
+      </div>
+    </div>
+  </section>
+  <section class="layer modal" id="records" hidden aria-labelledby="records-head">
+    <div class="panel wide">
+      <h2 id="records-head">Observatory clock</h2>
+      <dl class="score" id="records-list"></dl>
+      <button class="textbtn" data-do="log"><svg class="icon"><use href="../icons.svg#book"/></svg>The light’s story</button>
+      <button class="button" data-do="back"><svg class="icon"><use href="../icons.svg#back"/></svg>Back</button>
+    </div>
+  </section>
+  <section class="layer modal" id="log" hidden aria-labelledby="log-head">
+    <div class="panel wide">
+      <h2 id="log-head">The light’s story</h2>
+      <div class="scroll brief" tabindex="0" id="chapters" aria-label="The light’s story"></div>
+      <button class="button" data-do="back"><svg class="icon"><use href="../icons.svg#back"/></svg>Back</button>
+    </div>
+  </section>
+
+  <div id="caption" hidden aria-live="polite" aria-atomic="true"><svg class="icon" aria-hidden="true"><use href="../icons.svg#tower"/></svg><span></span></div>
+</main>
+</body>
+</html>

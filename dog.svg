@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+<title>A three-headed red balloon dog at the bakery window</title>
+<defs>
+  <linearGradient id="red" x2=".3" y2="1">
+    <stop stop-color="#ffe096"/><stop offset=".16" stop-color="#ff8b62"/>
+    <stop offset=".58" stop-color="#ef5749"/><stop offset="1" stop-color="#962e45"/>
+  </linearGradient>
+  <linearGradient id="ear" x2=".7" y2="1">
+    <stop stop-color="#ffb680"/><stop offset=".26" stop-color="#f95750"/>
+    <stop offset=".88" stop-color="#9e2742"/><stop offset="1" stop-color="#681e39"/>
+  </linearGradient>
+  <radialGradient id="snout" cx=".32" cy=".22" r=".82">
+    <stop stop-color="#fff6ca"/><stop offset=".49" stop-color="#ffad73"/><stop offset="1" stop-color="#e44e47"/>
+  </radialGradient>
+  <radialGradient id="nose" cx=".35" cy=".22" r=".76"><stop stop-color="#54435e"/><stop offset=".78" stop-color="#2d193a"/><stop offset="1" stop-color="#151229"/></radialGradient>
+  <g id="paw"><rect x="-11" y="-12" width="22" height="48" rx="11" fill="url(#red)"/><path d="M-6-4v13" fill="none" stroke="#ffe9ae" stroke-width="3.4"/></g>
+  <g id="head">
+    <ellipse cx="-25" cy="-6" rx="11" ry="24" transform="rotate(22 -25 -6)" fill="url(#ear)"/>
+    <ellipse cx="25" cy="-6" rx="11" ry="24" transform="rotate(-22 25 -6)" fill="url(#ear)"/>
+    <path fill="none" stroke="#ffca8b" stroke-width="3" d="M-17-23q-6 0-10 11M22-23l5 6"/>
+    <ellipse rx="25" ry="21" fill="url(#red)"/>
+    <path fill="none" d="M-17-9q5-8 16-8" stroke="#ffe8ae" stroke-width="4"/>
+    <path fill="none" d="M3-18h4" stroke="#ffdea4" stroke-width="2"/>
+    <ellipse cx="-8.5" cy="-4" rx="3.25" ry="5.15" fill="#301e32" stroke="none"/>
+    <ellipse cx="9.5" cy="-4" rx="3.25" ry="5.15" fill="#301e32" stroke="none"/>
+    <ellipse cx="-1" cy="11" rx="19" ry="11.5" fill="url(#snout)"/>
+    <ellipse cy="5.5" rx="7.4" ry="5.4" fill="url(#nose)"/>
+    <ellipse cx="-2" cy="4" rx="2.25" ry="1.3" fill="#ffedbd" stroke="none"/>
+    <path d="M0 10v2q-4.5 5-9 1m9-1q5 5 9 1" fill="none" stroke="#74283b" stroke-width="1.6"/>
+  </g>
+</defs>
+<g stroke="#75223b" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="160" y="110" width="54" height="17" rx="8.5" fill="url(#ear)" transform="rotate(-35 187 118)"/>
+  <ellipse cx="211" cy="101" rx="9" ry="11" fill="url(#red)"/>
+  <path d="m215 91 2-6 6 5Z" fill="#f4895e"/>
+  <use href="#paw" transform="translate(145 165) rotate(15)"/>
+  <use href="#paw" transform="translate(83 165) rotate(19)"/>
+  <rect x="68" y="128" width="111" height="39" rx="19.5" fill="url(#red)"/>
+  <path d="M137 134h24" stroke="#ffdea6" stroke-width="4"/>
+  <use href="#paw" transform="translate(112 168) rotate(-12)"/>
+  <use href="#paw" transform="translate(167 165) rotate(-14)"/>
+  <rect x="102" y="46" width="28" height="99" rx="14" fill="url(#ear)"/>
+  <rect x="73" y="62" width="25" height="88" rx="12.5" fill="url(#red)" transform="rotate(-39 85 106)"/>
+  <rect x="133" y="62" width="25" height="88" rx="12.5" fill="url(#red)" transform="rotate(39 145 106)"/>
+  <use href="#head" transform="translate(53 67) rotate(-16) scale(.91)"/>
+  <use href="#head" transform="translate(179 67) rotate(18) scale(.91)"/>
+  <use href="#head" transform="translate(116 38)"/>
+  <rect x="87" y="115" width="57" height="14" rx="7" fill="#28838c" stroke="#153648"/>
+  <circle cx="116" cy="133" r="9" fill="#ffcf61" stroke="#73422e"/>
+  <path d="m116 124 2 7 7 2-7 2-2 6-2-6-7-2 7-2Z" fill="#fff4bf" stroke="none"/>
+</g>
+</svg>

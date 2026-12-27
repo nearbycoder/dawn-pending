@@ -1,0 +1,123 @@
+DAWN PENDING
+A clockwork climbing game by nearbycoder, 2026
+https://github.com/nearbycoder/dawn-pending
+https://nearbycoder.github.io/dawn-pending/
+
+The harbour light tells this story. She has kept watch for forty years.
+Every morning the baker sets a table for two. On the night the light
+went out, he kept his oven door open for the fleet.
+
+
+Making the game
+
+Blood handles the wheel, the rays, the city and the score. The browser
+draws the harbour, lights the streets and plays the music.
+The illustration plates were made for this game with OpenAI ImageGen.
+The wheel, the figures, the shutters and the machinery move in code.
+Original music, sounds and the fictional voice of the harbour light
+were generated with OpenAI Sound, then edited and mixed for the game.
+The trailer follows a single climb, including the long fall and rescue.
+It uses a separate original score and narration from the same voice.
+
+
+Reuse
+
+To the extent rights are held by nearbycoder, the original illustrations,
+icons, story, caption text, music, sounds, voice recordings, gameplay
+images and film are available under Creative Commons Attribution 4.0
+International. The fonts and third-party software keep their own terms.
+https://creativecommons.org/licenses/by/4.0/
+
+Suggested credit
+Dawn Pending by nearbycoder (2026), CC BY 4.0
+https://github.com/nearbycoder/dawn-pending
+Link to the licence and indicate any changes you make.
+
+
+Type
+
+Marcellus by Brian J. Bonislawsky DBA Astigmatic (AOETI), 2012
+SIL Open Font License 1.1
+fonts/marcellus-OFL.txt
+
+DM Sans by The DM Sans Project Authors, 2014
+SIL Open Font License 1.1
+fonts/dm-sans-OFL.txt
+
+
+Code
+
+MIT License
+
+Copyright (c) 2026 nearbycoder
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Blood v0.0.24 runtime and math library
+https://blood-lang.org/
+
+MIT License
+
+Copyright (c) 2026 Anomaly
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Upstream math notices from the Blood toolchain
+
+musl — MIT License
+
+The wasm binary32/binary64 fma and remainder algorithms in `compiler/llvm/runtime/wasm_math.blood`
+are derived from musl's `fmaf.c` and `fmod.c`.
+
+- Copyright © 2005-2020 Rich Felker, et al.
+- Licensed under the MIT License (text above)
+- Source: <https://musl.libc.org/>
+
+FDLIBM — LicenseRef-FDLIBM
+
+The `erf` and `erfc` piecewise rational approximation coefficients in `std/math/special.blood`
+(and the `expm1` / `log2` / `log10` constants carried through `musl` in `std/math/exp.blood`)
+derive from Sun Microsystems' FDLIBM (`s_erf.c`, `s_expm1.c`).
+
+- Licensed under `LicenseRef-FDLIBM` (Sun Microsystems permissive notice below)
+- Source: <https://www.netlib.org/fdlibm/>
+
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunPro, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this software
+is freely granted, provided that this notice is preserved.
