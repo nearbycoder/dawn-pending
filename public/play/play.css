@@ -294,3 +294,5 @@ body.nav #city:focus{outline:none}
 #chapters .textbtn{font:620 14px var(--sans);color:var(--gold);padding-inline:10px;min-height:38px;border:1px solid var(--line);border-radius:4px;flex-shrink:0}
 #chapters .textbtn[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
 #chapters p.reading{color:var(--mint)}
+.coffee{position:absolute;right:var(--right);bottom:var(--bottom);font-size:14px;color:#fae9c9;text-shadow:0 1px 4px #04152d;white-space:nowrap}
+@media(max-width:550px),(max-height:530px){.coffee{font-size:13px;min-height:35px}}

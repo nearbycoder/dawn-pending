@@ -147,6 +147,8 @@ nav .icon{height:1.02em;width:1.02em}
 #bark:empty{display:none}
 .footer{padding-block:36px;font-size:14px;line-height:1.6;color:#a7bbd2}
 .footer a{color:#d7e1e6;font-size:14px}
+.footer nav{flex-wrap:wrap;justify-content:center;row-gap:.2rem}
+.footer .coffee{display:inline-flex;align-items:center;gap:.4em;min-height:40px;white-space:nowrap}
 .footer strong{color:var(--ivory);font-weight:580}
 html:has(dialog[open]){overflow:hidden}
 dialog{width:min(1140px,96vw);height:fit-content;margin:auto;border:1px solid var(--hair);background:#091c34;color:var(--ivory);padding:0;max-height:95dvh;max-width:96vw;overscroll-behavior:contain;box-shadow:0 24px 94px #010714a1}
