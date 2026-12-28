@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {resolve,sep,extname} from 'node:path'
 
 const root = fileURLToPath(new URL('../public/',import.meta.url))
-const types = {'.txt':'text/plain; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.html':'text/html','.css':'text/css','.mp4':'video/mp4','.vtt':'text/vtt','.mp3':'audio/mpeg','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2','.json':'application/json'}
+const types = {'.txt':'text/plain; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.html':'text/html','.css':'text/css','.mp4':'video/mp4','.vtt':'text/vtt','.mp3':'audio/mpeg','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2','.json':'application/json'}
 export function serve(port=0) {
   const server=createServer(async (req,res)=>{
     try {
