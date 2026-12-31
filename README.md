@@ -46,7 +46,7 @@ Open [the site](http://127.0.0.1:4762/dawn-pending/) or [the player](http://127.
 
 ## Build the game
 
-Download the [Blood v0.0.24 release](https://github.com/anomalyco/blood/releases/tag/v0.0.24) for your platform and extract the whole distribution together. The build accepts the pinned compiler at `~/.blood/toolchains/v0.0.24/blood`, an absolute path in `BLOOD_BIN` or a matching `blood` on PATH. Use a POSIX shell, Clang and `wasm-ld`. The release build used LLVM and LLD 22.1.8 on Apple silicon. The [build script](scripts/blood.sh) recognises Homebrew’s versioned LLVM 22 packages and supports explicit `BLOOD_CC` and `BLOOD_WASM_LD` paths. It gives each checkout its own Blood store. Set `DAWN_BLOOD_CACHE` to choose another directory outside the working tree.
+Download the [Blood v0.0.28 release](https://github.com/anomalyco/blood/releases/tag/v0.0.28) for your platform and extract the whole distribution together. The build accepts the pinned compiler at `~/.blood/toolchains/v0.0.28/blood`, an absolute path in `BLOOD_BIN` or a matching `blood` on PATH. Use a POSIX shell, Clang and `wasm-ld`. The release build used LLVM and LLD 22.1.8 on Apple silicon. The [build script](scripts/blood.sh) recognises Homebrew’s versioned LLVM 22 packages and supports explicit `BLOOD_CC` and `BLOOD_WASM_LD` paths. It gives each checkout its own Blood store. Set `DAWN_BLOOD_CACHE` to choose another directory outside the working tree.
 
 ```sh
 npm run check

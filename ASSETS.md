@@ -26,6 +26,6 @@ OpenAI Sound generated original instrumental music, ambience, mechanical and str
 
 ## Third-party notices
 
-- [Blood](https://github.com/anomalyco/blood) v0.0.24 supplies the Wasm runtime and maths. [Credits](public/credits.txt) includes its MIT licence and the upstream musl and FDLIBM notices.
+- [Blood](https://github.com/anomalyco/blood) v0.0.28 supplies the Wasm runtime and maths. [Credits](public/credits.txt) includes its MIT licence and the upstream musl and FDLIBM notices.
 - [Marcellus](https://fontsource.org/fonts/marcellus) and [DM Sans](https://fontsource.org/fonts/dm-sans) are self-hosted Latin WOFF2 fonts from Fontsource. Their SIL Open Font License 1.1 notices are [Marcellus](public/fonts/marcellus-OFL.txt) and [DM Sans](public/fonts/dm-sans-OFL.txt).
 - Playwright and axe-core are test dependencies. NumPy and FFmpeg are optional production tools. None is loaded by the site.

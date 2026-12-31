@@ -2,7 +2,9 @@
 
 ## Build and simulation
 
-Use the [pinned toolchain](../README.md#build-the-game). Run `npm run check` and `npm test`. For a cold build, point `DAWN_BLOOD_CACHE` to an empty directory outside the checkout. Blood refuses cache directories inside a working tree. The 25,820-byte v1.0 module built with Blood v0.0.24 and LLD 22.1.8 has SHA-256 `91569eac223502202023dbdba1c26ef78fc47338a8d704264ab2d6fdcdaef3f0`.
+Use the [pinned toolchain](../README.md#build-the-game). Run `npm run check` and `npm test`. For a cold build, point `DAWN_BLOOD_CACHE` to an empty directory outside the checkout. Blood refuses cache directories inside a working tree. The checked-in [dawn.wasm](../public/play/dawn.wasm) built with Blood v0.0.28 and LLD 21.1.8 is 26,989 bytes and has SHA-256 `fffe3fb012401be8d1227a744e631cb2167a2963cf895fff901b2d584d092b7f`.
+
+For comparison, the 25,820-byte v1.0 module built with Blood v0.0.24 and LLD 22.1.8 has SHA-256 `91569eac223502202023dbdba1c26ef78fc47338a8d704264ab2d6fdcdaef3f0`.
 
 [Blood tests](../simulation/game_tests.blood) cover directed kicks, torque in open air, a bridge jam, full-speed cable catches, hanging, release and the socket. The JavaScript tests load the compiled module with an empty import table. [Simulation tests](../tests/simulation.test.mjs) exercise the shipped map and include 2,560,000 seeded stress ticks. [Story tests](../tests/story.test.mjs) check subtitle timing, context, cue separation and the extra breakfast ending. [Caption tests](../tests/trailer.test.mjs) compare every spoken word with the descriptive transcript. All 19 cues stay under 20 characters per second, including spaces and speaker labels.
 
